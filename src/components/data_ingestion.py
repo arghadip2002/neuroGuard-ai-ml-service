@@ -2,6 +2,8 @@ import shutil
 from pathlib import Path
 from src.logger import logging
 from sklearn.model_selection import train_test_split
+from src.exception import CustomException
+import sys
 
 class DataIngestion:
 
@@ -38,8 +40,9 @@ class DataIngestion:
         testing_path = self.raw_data_dir / "Testing"
 
         if not training_path.exists() or not testing_path.exists():
-            raise FileNotFoundError(
-                "Training or Testing directory not found!"
+            logging.exception("Training or Testing directory not found!")
+            raise CustomException(
+                "Training or Testing directory not found!", sys
             )
 
         # 2. Create artifact directories
@@ -57,8 +60,9 @@ class DataIngestion:
             test_class_path = testing_path / class_name
 
             if not train_class_path.is_dir() or not test_class_path.is_dir():
-                raise FileNotFoundError(
-                    f"Missing class directory: {class_name}"
+                logging.exception(f"Missing Class Directory: {class_name}")
+                raise CustomException(
+                    f"Missing class directory: {class_name}", sys
                 )
 
             # Collect training images
@@ -76,8 +80,9 @@ class DataIngestion:
             ]
 
             if not images or not test_images:
-                raise ValueError(
-                    f"No images found for class: {class_name}"
+                logging.exception( f"No images found for class: {class_name}")
+                raise CustomException(
+                    f"No images found for class: {class_name}", sys
                 )
 
             # 4. Split training data into train and validation
@@ -112,6 +117,13 @@ class DataIngestion:
                 f"Test={len(test_images)}"
             )
 
+            logging.info(
+                f"{class_name}: "
+                f"Train={len(train_images)}, "
+                f"Validation={len(val_images)}, "
+                f"Test={len(test_images)}"
+            )
+
         print("Data Ingestion Completed Successfully!")
         logging.info("Data Ingestion Completed Successfully!")
 
@@ -136,7 +148,5 @@ class DataIngestion:
 if __name__ == "__main__":
 
     ingestion = DataIngestion()
-
     result = ingestion.initiate_data_ingestion()
-
     print(result)
