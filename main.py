@@ -12,28 +12,11 @@ def main():
         logging.info("Starting ML Service")
 
         pipeline = TrainingPipeline()
-
-        result = pipeline.run_pipeline()
-
-        print(result)
-
-        # logging.info(
-        #     "Training completed successfully"
-        # )
-
-        # logging.info(
-        #     "Best Model: %s",
-        #     result["model_path"]
-        # )
-
-        # logging.info(
-        #     "Evaluation Metrics: %s",
-        #     result["evaluation_metrics"]
-        # )
+        pipeline.run_pipeline()
 
     except Exception as error:
 
-        logging.exception(
+        logging.error(
             "ML Training Pipeline Failed"
         )
 

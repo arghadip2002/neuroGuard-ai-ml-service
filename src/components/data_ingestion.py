@@ -128,9 +128,9 @@ class DataIngestion:
         logging.info("Data Ingestion Completed Successfully!")
 
         return {
-            "train_dir": str(self.train_dir),
-            "validation_dir": str(self.val_dir),
-            "test_dir": str(self.test_dir)
+            "train": str(self.train_dir),
+            "validation": str(self.val_dir),
+            "test": str(self.test_dir)
         }
 
     @staticmethod

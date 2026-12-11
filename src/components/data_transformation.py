@@ -1,82 +1,74 @@
 
-# from torchvision import transforms
-# from torch.utils.data import DataLoader
+from torchvision import transforms
+from torch.utils.data import DataLoader
+from src.logger import logging
 
-# from src.dataset.classification_dataset import ClassificationDataset
+from src.dataset.classification_dataset import ClassificationDataset
 
 
-# class DataTransformation:
+class DataTransformation:
 
-#     def __init__(self, config):
+    def get_transforms(self):
 
-#         self.config = config
+        classification_transform = transforms.Compose([
 
-#     def get_transforms(self):
+            transforms.Resize((224,224)),
+            transforms.ToTensor(),
+            transforms.Normalize(
+                mean=[0.485, 0.456, 0.406],
+                std=[0.229, 0.224, 0.225]
+            )
+        ])
 
-#         classification_transform = transforms.Compose([
+        return classification_transform
 
-#             transforms.Resize((
-#                 self.config.image_size,
-#                 self.config.image_size
-#             )),
+    def initiate_data_transformation(self, split_dirs):
 
-#             transforms.ToTensor(),
+        transform = self.get_transforms()
 
-#             transforms.Normalize(
-#                 mean=[0.485, 0.456, 0.406],
-#                 std=[0.229, 0.224, 0.225]
-#             )
-#         ])
+        logging.info("Creating Dataset")
+        # Create datasets
+        train_dataset = ClassificationDataset(
+            root_dir=split_dirs["train"],
+            transform=transform
+        )
 
-#         return classification_transform
+        val_dataset = ClassificationDataset(
+            root_dir=split_dirs["validation"],
+            transform=transform
+        )
 
-#     def initiate_data_transformation(self, split_dirs):
+        test_dataset = ClassificationDataset(
+            root_dir=split_dirs["test"],
+            transform=transform
+        )
+        logging.info("Dataset Creation Complete")
 
-#         transform = self.get_transforms()
+        logging.info("Creating Dataloaders")
+        # Create DataLoaders
+        train_loader = DataLoader(
+            train_dataset,
+            batch_size=16,
+            shuffle=True
+        )
 
-#         # Create datasets
-#         train_dataset = ClassificationDataset(
-#             root_dir=split_dirs["train"],
-#             transform=transform,
-#             class_to_idx=self.config.class_to_idx
-#         )
+        val_loader = DataLoader(
+            val_dataset,
+            batch_size=16,
+            shuffle=False
+        )
 
-#         val_dataset = ClassificationDataset(
-#             root_dir=split_dirs["validation"],
-#             transform=transform,
-#             class_to_idx=self.config.class_to_idx
-#         )
+        test_loader = DataLoader(
+            test_dataset,
+            batch_size=16,
+            shuffle=False
+        )
 
-#         test_dataset = ClassificationDataset(
-#             root_dir=split_dirs["test"],
-#             transform=transform,
-#             class_to_idx=self.config.class_to_idx
-#         )
+        logging.info("Dataloader Creation Complete")
 
-#         # Create DataLoaders
-#         train_loader = DataLoader(
-#             train_dataset,
-#             batch_size=self.config.batch_size,
-#             shuffle=True,
-#             num_workers=self.config.num_workers
-#         )
 
-#         val_loader = DataLoader(
-#             val_dataset,
-#             batch_size=self.config.batch_size,
-#             shuffle=False,
-#             num_workers=self.config.num_workers
-#         )
-
-#         test_loader = DataLoader(
-#             test_dataset,
-#             batch_size=self.config.batch_size,
-#             shuffle=False,
-#             num_workers=self.config.num_workers
-#         )
-
-#         return {
-#             "train": train_loader,
-#             "validation": val_loader,
-#             "test": test_loader
-#         }
+        return {
+            "train": train_loader,
+            "validation": val_loader,
+            "test": test_loader
+        }

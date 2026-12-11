@@ -6,5 +6,6 @@ Pillow
 scikit-learn
 matplotlib
 tqdm
+seaborn
 
 -e .
